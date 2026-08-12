@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilingual Quiz & Admin Portal - Light Theme</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti Library for Celebrations -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 50%, #cbd5e1 100%);
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(14, 165, 233, 0.2);
+      --accent-sky: #0284c7;
+      --accent-glow: rgba(2, 132, 199, 0.2);
+      --accent-yellow: #d97706;
+      --accent-green: #059669;
+      --accent-red: #dc2626;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    body {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    body::before, body::after {
+      content: '';
+      position: absolute;
+      width: 350px;
+      height: 350px;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      opacity: 0.35;
+      animation: floatOrbs 12s infinite alternate ease-in-out;
+    }
+    body::before { background: #38bdf8; top: 5%; left: 5%; }
+    body::after { background: #c084fc; bottom: 5%; right: 5%; animation-delay: -6s; }
+
+    @keyframes floatOrbs {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-40px) scale(1.15); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      padding: 36px;
+      border-radius: 32px;
+      width: 100%;
+      max-width: 540px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1), 0 0 30px rgba(14, 165, 233, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+      box-sizing: border-box;
+      border: 1px solid var(--card-border);
+      animation: cardEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes cardEntrance {
+      0% { opacity: 0; transform: translateY(25px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(14, 165, 233, 0.12);
+      padding-bottom: 18px;
+      margin-bottom: 26px;
+    }
+
+    .hud-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-board {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .timer-box {
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 15px rgba(244, 63, 94, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      animation: pulseTimer 1s infinite alternate;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulseTimer {
+      0% { transform: scale(1); box-shadow: 0 4px 15px rgba(244, 63, 94, 0.4); }
+      100% { transform: scale(1.05); box-shadow: 0 6px 20px rgba(244, 63, 94, 0.6); }
+    }
+
+    .setup-box { text-align: center; }
+
+    .high-score-badge {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 25px rgba(2, 132, 199, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .input-label {
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 16px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .pass-info {
+      font-size: 11px;
+      color: var(--accent-sky);
+      text-align: left;
+      margin-top: -2px;
+      margin-bottom: 8px;
+    }
+
+    .password-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .password-wrapper input {
+      width: 100%;
+      padding-right: 45px;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--accent-sky);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0;
+      opacity: 0.8;
+      transition: opacity 0.2s;
+    }
+    .toggle-pass-btn:hover { opacity: 1; }
+
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 14px 18px;
+      margin: 0;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      font-size: 14px;
+      box-sizing: border-box;
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    input[type="text"]:focus, input[type="password"]:focus, select:focus {
+      border-color: var(--accent-sky);
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15), 0 0 20px rgba(2, 132, 199, 0.1);
+      background: #ffffff;
+    }
+
+    select option {
+      background-color: #ffffff;
+      color: #1e293b;
+    }
+
+    .question-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .question-box {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 20px 0;
+      line-height: 1.6;
+      min-height: 85px;
+      text-align: left;
+      background: rgba(241, 245, 249, 0.8);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(14, 165, 233, 0.2);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.03);
+    }
+
+    .options-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    
+    .opt-btn {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(203, 213, 225, 0.8);
+      color: var(--text-main);
+      padding: 16px 20px;
+      border-radius: 14px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+    .opt-btn:hover {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(2, 132, 199, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.15);
+    }
+    .opt-btn.correct { background-color: rgba(16, 185, 129, 0.2) !important; border-color: var(--accent-green) !important; color: #047857 !important; box-shadow: 0 0 20px rgba(16, 185, 129, 0.2) !important; transform: scale(1.01); }
+    .opt-btn.wrong { background-color: rgba(244, 63, 94, 0.2) !important; border-color: var(--accent-red) !important; color: #be123c !important; box-shadow: 0 0 20px rgba(244, 63, 94, 0.2) !important; }
+
+    .main-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border: none;
+      padding: 15px;
+      font-weight: 700;
+      border-radius: 14px;
+      cursor: pointer;
+      color: #ffffff;
+      font-size: 15px;
+      margin-top: 16px;
+      box-shadow: 0 8px 25px rgba(2, 132, 199, 0.3);
+      transition: all 0.3s ease;
+    }
+    .main-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(2, 132, 199, 0.45); }
+    .main-btn:active { transform: translateY(0); }
+
+    .secondary-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid rgba(2, 132, 199, 0.4);
+      padding: 13px;
+      font-weight: 600;
+      border-radius: 14px;
+      cursor: pointer;
+      color: var(--accent-sky);
+      font-size: 14px;
+      margin-top: 12px;
+      transition: all 0.2s;
+    }
+    .secondary-btn:hover { background: rgba(2, 132, 199, 0.08); transform: translateY(-2px); }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid rgba(2, 132, 199, 0.3);
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--accent-sky);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0369a1) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
+      border-color: transparent;
+    }
+
+    .leaderboard-box {
+      margin-top: 24px;
+      background: rgba(241, 245, 249, 0.8);
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(203, 213, 225, 0.8);
+      text-align: left;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .user-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(203, 213, 225, 0.6);
+      font-size: 13px;
+    }
+    .user-row:last-child { border-bottom: none; }
+
+    #paper-view { background: #fff; color: #1e293b; padding: 28px; border-radius: 16px; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    .paper-item { margin-bottom: 20px; border-bottom: 1px dashed #cbd5e1; padding-bottom: 14px; }
+    .paper-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; margin-top: 10px; color: #334155; }
+    .opt-correct-mark { color: #059669; font-weight: 700; }
+    .opt-wrong-mark { color: #dc2626; font-weight: 700; }
+
+    .admin-sec-box {
+      background: rgba(241, 245, 249, 0.8);
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(217, 119, 6, 0.4);
+      margin-bottom: 20px;
+    }
+
+    @media print {
+      body { background: white !important; color: black !important; padding: 0 !important; margin: 0 !important; }
+      .card { border: none !important; box-shadow: none !important; max-width: 100% !important; width: 100% !important; background: white !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      #paper-screen { display: block !important; }
+      #paper-view { padding: 0 !important; box-shadow: none !important; }
+    }
+  </style>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onselectstart="return false;">
+
+  <div class="card" style="max-width: 600px;">
+    <div class="header no-print">
+      <h3 style="margin:0; color:#0284c7; cursor:pointer; font-weight: 800; font-size: 19px; letter-spacing: 0.5px;" id="quiz-title">🧪 Exam App</h3>
+      
+      <div id="top-info" class="hud-container" style="display:none;">
+        <div class="score-board">
+          <span>🎯</span> <span id="score">0</span>/<span id="total-limit">5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Auth Screen -->
+    <div id="auth-screen" class="setup-box">
+      <div style="display: flex; gap: 10px; margin-bottom: 24px;">
+        <button type="button" class="tab-btn active" id="tab-login-btn" onclick="switchAuthTab('login')">🎓 Student Login</button>
+        <button type="button" class="tab-btn" id="tab-reg-btn" onclick="switchAuthTab('register')">📝 Register</button>
+      </div>
+
+      <!-- STUDENT LOGIN FORM -->
+      <div id="login-form-box" style="display: block;">
+        <h4 style="color:#0284c7; margin: 0 0 16px 0; font-size: 17px; font-weight: 700;">Student Login</h4>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label class="input-label" style="margin-top:0;">Student ID:</label>
+          <a href="javascript:void(0);" onclick="showFindStudentId()" style="color: var(--accent-yellow); font-size: 11px; text-decoration: none; font-weight: 600;">Forgot ID?</a>
+        </div>
+        <input type="text" id="login-stuid" placeholder="e.g. STU8492">
+
+        <label class="input-label">Password:</label>
+        <div class="password-wrapper">
+          <input type="password" id="login-pass" placeholder="******">
+          <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('login-pass', this)">👁️</button>
+        </div>
+
+        <div style="text-align: right; margin-top: 8px;">
+          <a href="javascript:void(0);" onclick="showForgotPassword()" style="color: var(--accent-sky); font-size: 12px; text-decoration: none; font-weight: 600;">Forgot Password?</a>
+        </div>
+
+        <button type="button" class="main-btn" onclick="handleStudentLogin()">Login Karein 🚀</button>
+      </div>
+
+      <!-- FIND STUDENT ID FORM -->
+      <div id="find-id-form-box" style="display: none; text-align: left;">
+        <h4 style="color:#d97706; margin: 0 0 16px 0; font-size: 17px; font-weight: 700;">🔍 Student ID Pata Karein</h4>
+        <label class="input-label">Registered Mobile Number:</label>
+        <input type="text" id="find-id-mobile" placeholder="10 digits mobile number">
+
+        <button type="button" class="main-btn" style="background: linear-gradient(135deg, #eab308, #ca8a04); color:#1e293b; box-shadow: 0 8px 20px rgba(234, 179, 8, 0.3);" onclick="handleFindStudentId()">Student ID Dhundhein 🔎</button>
+        <button type="button" class="secondary-btn" style="border-color:rgba(100, 116, 139, 0.4); color:#64748b; margin-top:12px;" onclick="switchAuthTab('login')">⬅️ Back to Login</button>
+      </div>
+
+      <!-- FORGOT PASSWORD FORM -->
+      <div id="forgot-form-box" style="display: none; text-align: left;">
+        <h4 style="color:#d97706; margin: 0 0 16px 0; font-size: 17px; font-weight: 700;">🔑 Reset Password</h4>
+        <label class="input-label">Apna Student ID Dalein:</label>
+        <input type="text" id="forgot-stuid" placeholder="e.g. STU8492">
+
+        <label class="input-label">Registered Mobile Number:</label>
+        <input type="text" id="forgot-mobile" placeholder="10 digits mobile number">
+
+        <label class="input-label">Naya Password Banayein:</label>
+        <div class="pass-info">ℹ️ Min 6 chars (Letter + Number + Symbol)</div>
+        <div class="password-wrapper">
+          <input type="password" id="forgot-newpass" placeholder="Naya password likhein">
+          <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('forgot-newpass', this)">👁️</button>
+        </div>
+
+        <button type="button" class="main-btn" style="background: linear-gradient(135deg, #eab308, #ca8a04); color:#1e293b; box-shadow: 0 8px 20px rgba(234, 179, 8, 0.3);" onclick="handleForgotPasswordReset()">Password Reset Karein 🔄</button>
+        <button type="button" class="secondary-btn" style="border-color:rgba(100, 116, 139, 0.4); color:#64748b; margin-top:12px;" onclick="switchAuthTab('login')">⬅️ Back to Login</button>
+      </div>
+
+      <!-- REGISTRATION FORM -->
+      <div id="register-form-box" style="display: none;">
+        <h4 style="color:#0284c7; margin: 0 0 16px 0; font-size: 17px; font-weight: 700;">New Student Register</h4>
+        <label class="input-label">Full Name:</label>
+        <input type="text" id="reg-name" placeholder="Rahul Kumar">
+
+        <label class="input-label">Board Select Karein:</label>
+        <select id="reg-board">
+          <option value="bseb" selected>Bihar Board (BSEB)</option>
+          <option value="upmsp">U.P Board (UPMSP)</option>
+          <option value="cbse">CBSE Board</option>
+          <option value="icse">ICSE Board</option>
+          <option value="other">Other State Board</option>
+        </select>
+
+        <label class="input-label">Class Select Karein:</label>
+        <select id="reg-class">
+          <option value="9">Class 9th</option>
+          <option value="10" selected>Class 10th</option>
+          <option value="11">Class 11th</option>
+          <option value="12">Class 12th</option>
+        </select>
+
+        <label class="input-label">Mobile Number:</label>
+        <input type="text" id="reg-mobile" placeholder="9876543210">
+
+        <label class="input-label">Email ID (Optional):</label>
+        <input type="text" id="reg-email" placeholder="student@gmail.com">
+
+        <label class="input-label">Create Password:</label>
+        <div class="pass-info">ℹ️ Min 6 chars (Letter + Number + Symbol)</div>
+        <div class="password-wrapper">
+          <input type="password" id="reg-pass" placeholder="Password banayein">
+          <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('reg-pass', this)">👁️</button>
+        </div>
+
+        <label class="input-label">Retype Password:</label>
+        <div class="password-wrapper">
+          <input type="password" id="reg-repass" placeholder="Dobara password dalein">
+          <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('reg-repass', this)">👁️</button>
+        </div>
+
+        <button type="button" class="main-btn" style="background: linear-gradient(135deg, #10b981, #059669); color:#fff; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3); margin-top: 18px;" onclick="handleStudentRegister()">OTP Bhejein & Register Karein ✨</button>
+      </div>
+    </div>
+
+    <!-- Teacher / Admin Login Modal Screen -->
+    <div id="teacher-form-box" class="setup-box" style="display: none; text-align: left;">
+      <h3 style="color:#d97706; margin-top:0; font-size: 19px; font-weight: 750;">👨‍🏫 Teacher / Admin Login</h3>
+      <label class="input-label">Admin Secret Password:</label>
+      <div class="password-wrapper">
+        <input type="password" id="teacher-login-pass" placeholder="Enter Admin Password">
+        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('teacher-login-pass', this)">👁️</button>
+      </div>
+
+      <button type="button" class="main-btn" style="background: linear-gradient(135deg, #d97706, #b45309); color:#fff; box-shadow: 0 8px 20px rgba(217, 119, 6, 0.3);" onclick="handleTeacherLogin()">Open Admin Panel ⚙️</button>
+      <button type="button" class="secondary-btn" style="border-color:rgba(100, 116, 139, 0.4); color:#64748b; margin-top:12px;" onclick="showAuthScreen()">⬅️ Back to Student Login</button>
+    </div>
+
+    <!-- Quiz Setup Screen -->
+    <div id="setup-screen" class="setup-box no-print" style="display:none;">
+      <div class="high-score-badge">🏆 Best High Score: <span id="high-score-display">0</span></div>
+      <h3 style="color:#059669; margin:0 0 12px 0; font-size: 21px; font-weight: 750;">Welcome, <span id="display-student-name">Student</span>!</h3>
+      
+      <div style="background:rgba(241, 245, 249, 0.8); border:1px dashed rgba(2, 132, 199, 0.4); padding:14px; border-radius:14px; margin-bottom:20px;">
+        <p style="color:#1e293b; margin:0 0 6px 0; font-size:14px;">🎓 Board: <strong style="color:#0284c7;" id="display-student-board">BSEB</strong></p>
+        <p style="color:#1e293b; margin:0; font-size:14px;">🏫 Class: <strong style="color:#0284c7;" id="display-student-class">10</strong>th</p>
+      </div>
+
+      <input type="hidden" id="board-select" value="bseb">
+      <input type="hidden" id="class-select" value="10">
+
+      <label class="input-label">Subject Select Karein:</label>
+      <select id="subject-select">
+        <option value="science" selected>🧪 Science (विज्ञान)</option>
+        <option value="social">🌍 Social Science (सामाजिक विज्ञान)</option>
+      </select>
+
+      <label class="input-label">Questions Kitne Chahiye:</label>
+      <select id="question-limit">
+        <option value="3">3 Questions Set</option>
+        <option value="5" selected>5 Questions Set</option>
+      </select>
+
+      <button type="button" class="main-btn" onclick="startQuiz()">Start Quiz 🚀</button>
+      <button type="button" class="secondary-btn" style="border-color:rgba(244, 63, 94, 0.4); color:#f43f5e; margin-top:12px;" onclick="handleLogout()">🚪 Logout</button>
+    </div>
+
+    <!-- Admin Panel Screen -->
+    <div id="admin-screen" class="no-print" style="display:none; text-align:left;">
+      <h3 style="color:#d97706; margin-top:0; font-size: 19px; font-weight: 750;">⚙️ Admin Panel</h3>
+
+      <button type="button" class="main-btn" style="background: linear-gradient(135deg, #0284c7, #0369a1); color:#fff; margin-bottom:20px;" onclick="showRegisteredStudents()">📋 View All Registered Students</button>
+
+      <div id="student-list-container" style="display:none; background:rgba(255, 255, 255, 0.95); padding:14px; border-radius:14px; border:1px solid rgba(2, 132, 199, 0.35); margin-bottom:20px;">
+        <h4 style="color:#0284c7; margin-top:0; font-size: 15px;">Registered Students List:</h4>
+        <div id="students-list-data" style="font-size:12px; max-height:250px; overflow-y:auto; color:#1e293b;"></div>
+        <button type="button" class="secondary-btn" style="border-color:rgba(244, 63, 94, 0.4); color:#f43f5e; margin-top:12px;" onclick="hideStudentList()">Close List</button>
+      </div>
+
+      <div class="admin-sec-box">
+        <h4 style="margin:0 0 10px 0; color:#d97706; font-size:14px;">🔐 Admin Password Change Karein</h4>
+        <div class="password-wrapper">
+          <input type="password" id="new-admin-pass" placeholder="Naya password likhein">
+          <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('new-admin-pass', this)">👁️</button>
+        </div>
+        <button type="button" class="main-btn" style="background: linear-gradient(135deg, #d97706, #b45309); color:#fff; padding:11px; font-size:13px; margin-top:12px;" onclick="updateAdminPassword()">Update Admin Password 🔑</button>
+      </div>
+      
+      <h4 style="color:#0284c7; margin-bottom:10px; font-size: 17px; font-weight: 700;">➕ Naya Sawal Add Karein</h4>
+      
+      <label class="input-label">Board Select Karein:</label>
+      <select id="admin-board">
+        <option value="bseb" selected>Bihar Board (BSEB)</option>
+        <option value="upmsp">U.P Board (UPMSP)</option>
+        <option value="cbse">CBSE Board</option>
+        <option value="icse">ICSE Board</option>
+        <option value="other">Other State Board</option>
+      </select>
+
+      <label class="input-label">Class Select Karein:</label>
+      <select id="admin-class">
+        <option value="9">Class 9th</option>
+        <option value="10" selected>Class 10th</option>
+        <option value="11">Class 11th</option>
+        <option value="12">Class 12th</option>
+      </select>
+
+      <label class="input-label">Subject Select Karein:</label>
+      <select id="admin-subject">
+        <option value="science">🧪 Science</option>
+        <option value="social">🌍 Social Science</option>
+      </select>
+
+      <label class="input-label">Question (Hindi):</label>
+      <input type="text" id="admin-q-hindi" placeholder="उदा. भारत की राजधानी क्या है?">
+
+      <label class="input-label">Question (English):</label>
+      <input type="text" id="admin-q-eng" placeholder="e.g. What is capital of India?">
+
+      <label class="input-label">Option 1:</label>
+      <input type="text" id="admin-opt1" placeholder="Option A">
+
+      <label class="input-label">Option 2:</label>
+      <input type="text" id="admin-opt2" placeholder="Option B">
+
+      <label class="input-label">Option 3:</label>
+      <input type="text" id="admin-opt3" placeholder="Option C">
+
+      <label class="input-label">Option 4:</label>
+      <input type="text" id="admin-opt4" placeholder="Option D">
+
+      <label class="input-label">Sahi Answer Ka Exact Text Likhein:</label>
+      <input type="text" id="admin-ans" placeholder="Sahi Option yahan paste karein">
+
+      <button type="button" class="main-btn" style="background: linear-gradient(135deg, #10b981, #059669); color:#fff; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3); margin-top: 18px;" onclick="saveCustomQuestion()">➕ Save Question</button>
+      <button type="button" class="secondary-btn" style="border-color:rgba(244, 63, 94, 0.4); color:#f43f5e; margin-top:12px;" onclick="handleLogout()">🚪 Admin Logout</button>
+    </div>
+
+    <!-- Quiz Question Screen -->
+    <div id="quiz-screen" class="no-print" style="display:none;">
+      <div class="question-header-row">
+        <div class="question-box" id="question-text" style="flex: 1; margin: 0;"></div>
+        <div class="timer-box" style="flex-shrink: 0; margin-top: 4px;">
+          <span>⏳</span> <span id="timer">10</span>s
+        </div>
+      </div>
+      <div class="options-grid" id="options-box" style="margin-top: 20px;"></div>
+      <button type="button" class="main-btn" id="next-btn" onclick="nextQuestion()" style="display:none;">Next Question ➡️</button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="no-print" style="display:none; text-align:center;">
+      <h2 style="color:#059669; margin-bottom:10px; font-size: 23px; font-weight: 750;">🎉 Quiz Completed!</h2>
+      <p id="final-score-text" style="font-size:15px; margin-top:5px; line-height: 1.6; color: var(--text-muted);"></p>
+      
+      <button type="button" class="main-btn" style="background: linear-gradient(135deg, #10b981, #059669); color:#fff; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);" onclick="generateReportSheet()">📄 Save Answer Sheet (PDF)</button>
+      <button type="button" class="secondary-btn" onclick="resetQuiz()">Dobara Play Karein 🔄</button>
+
+      <div class="leaderboard-box">
+        <h3 style="margin:0 0 12px 0; color:#0284c7; font-size:15px; font-weight: 750;">🔥 Live Top Ranks</h3>
+        <div id="leaderboard-data" style="color: var(--text-muted);">Ranks Load Ho Rahi Hain...</div>
+      </div>
+    </div>
+
+    <!-- Printable Paper Screen -->
+    <div id="paper-screen" style="display:none;">
+      <div class="no-print" style="margin-bottom: 18px; display:flex; flex-direction:column; gap:10px;">
+        <button type="button" class="main-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button type="button" class="secondary-btn" style="border-color:rgba(100, 116, 139, 0.4); color:#64748b;" onclick="backToResult()">⬅️ Back to Result</button>
+      </div>
+      <div id="paper-view"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentAdminPass = "1234"; 
+    localStorage.setItem('app_admin_password', "1234");
+
+    const firebaseConfig = {
+      apiKey: "AIzaSy... (Apni Real API Key dalein)",
+      authDomain: "quizportal-7cdd0.firebaseapp.com",
+      databaseURL: "https://quizportal-7cdd0-default-rtdb.firebaseio.com",
+      projectId: "quizportal-7cdd0",
+      storageBucket: "quizportal-7cdd0.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let database = null;
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      database = firebase.database();
+    } catch(e) {
+      console.log("Firebase initialization error: ", e);
+    }
+
+    function initAdminPassword() {
+      if (database) {
+        database.ref('admin_settings/password').once('value').then((snapshot) => {
+          if (snapshot.exists()) {
+            currentAdminPass = snapshot.val();
+            localStorage.setItem('app_admin_password', currentAdminPass);
+          }
+        });
+      }
+    }
+    initAdminPassword();
+
+    function updateAdminPassword() {
+      const newPass = document.getElementById('new-admin-pass').value.trim();
+      if (!newPass || newPass.length < 4) {
+        alert("⚠️ Admin Password kam se kam 4 characters ka hona chahiye!");
+        return;
+      }
+      currentAdminPass = newPass;
+      localStorage.setItem('app_admin_password', newPass);
+
+      if (database) {
+        database.ref('admin_settings/password').set(newPass)
+          .then(() => { alert("✅ Firebase Database me Admin Password update ho gaya!"); })
+          .catch(() => { alert("✅ Admin Password local storage me update ho gaya!"); });
+      } else {
+        alert("✅ Admin Password local storage me update ho gaya!");
+      }
+      document.getElementById('new-admin-pass').value = '';
+    }
+
+    function handleTeacherLogin() {
+      const enteredPass = document.getElementById('teacher-login-pass').value.trim();
+      if (enteredPass === currentAdminPass) {
+        document.getElementById('teacher-login-pass').value = '';
+        showAdminPanel();
+      } else {
+        alert("❌ Galat Admin Password! (Default password: 1234)");
+      }
+    }
+
+    let clickCount = 0;
+    document.getElementById('quiz-title').addEventListener('click', () => {
+      clickCount++;
+      if (clickCount === 3) {
+        showTeacherLoginScreen();
+        clickCount = 0;
+        alert("Teacher Panel Unlocked!");
+      }
+      setTimeout(() => { clickCount = 0; }, 1000);
+    });
+
+    let playerName = "Student";
+    let loggedInStudentClass = "10"; 
+    let loggedInStudentBoard = "bseb"; 
+
+    const boardNames = {
+      "bseb": "Bihar Board (BSEB)",
+      "upmsp": "U.P Board",
+      "cbse": "CBSE Board",
+      "icse": "ICSE Board",
+      "other": "Other State Board"
+    };
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === "password") {
+        input.type = "text";
+        btn.innerText = "🙈";
+      } else {
+        input.type = "password";
+        btn.innerText = "👁️";
+      }
+    }
+
+    function switchAuthTab(type) {
+      const loginBtn = document.getElementById('tab-login-btn');
+      const regBtn = document.getElementById('tab-reg-btn');
+      const loginBox = document.getElementById('login-form-box');
+      const regBox = document.getElementById('register-form-box');
+      const forgotBox = document.getElementById('forgot-form-box');
+      const findIdBox = document.getElementById('find-id-form-box');
+
+      if (!loginBtn || !regBtn || !loginBox || !regBox || !forgotBox || !findIdBox) return;
+
+      forgotBox.style.display = 'none';
+      findIdBox.style.display = 'none';
+
+      if (type === 'login') {
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+        loginBox.style.display = 'block';
+        regBox.style.display = 'none';
+      } else if (type === 'register') {
+        regBtn.classList.add('active');
+        loginBtn.classList.remove('active');
+        regBox.style.display = 'block';
+        loginBox.style.display = 'none';
+      }
+    }
+
+    function showForgotPassword() {
+      const loginBtn = document.getElementById('tab-login-btn');
+      const regBtn = document.getElementById('tab-reg-btn');
+      const loginBox = document.getElementById('login-form-box');
+      const regBox = document.getElementById('register-form-box');
+      const forgotBox = document.getElementById('forgot-form-box');
+      const findIdBox = document.getElementById('find-id-form-box');
+
+      if (loginBtn) loginBtn.classList.remove('active');
+      if (regBtn) regBtn.classList.remove('active');
+      if (loginBox) loginBox.style.display = 'none';
+      if (regBox) regBox.style.display = 'none';
+      if (findIdBox) findIdBox.style.display = 'none';
+      if (forgotBox) forgotBox.style.display = 'block';
+    }
+
+    function showFindStudentId() {
+      const loginBtn = document.getElementById('tab-login-btn');
+      const regBtn = document.getElementById('tab-reg-btn');
+      const loginBox = document.getElementById('login-form-box');
+      const regBox = document.getElementById('register-form-box');
+      const forgotBox = document.getElementById('forgot-form-box');
+      const findIdBox = document.getElementById('find-id-form-box');
+
+      if (loginBtn) loginBtn.classList.remove('active');
+      if (regBtn) regBtn.classList.remove('active');
+      if (loginBox) loginBox.style.display = 'none';
+      if (regBox) regBox.style.display = 'none';
+      if (forgotBox) forgotBox.style.display = 'none';
+      if (findIdBox) findIdBox.style.display = 'block';
+    }
+
+    function handleFindStudentId() {
+      const mobile = document.getElementById('find-id-mobile').value.trim();
+      if (!mobile || mobile.length !== 10) {
+        alert("⚠️ Kripya apna 10 digits ka registered mobile number sahi se darj karein!");
+        return;
+      }
+
+      if (database) {
+        database.ref('students').once('value').then((snapshot) => {
+          let found = false;
+          if (snapshot.exists()) {
+            snapshot.forEach((childSnap) => {
+              let sData = childSnap.val();
+              if (sData.mobile === mobile) {
+                found = true;
+                alert(`🔍 Aapki Student ID mil gayi hai!\n\n📌 Student ID: ${sData.studentId}\n👤 Name: ${sData.name}`);
+                document.getElementById('login-stuid').value = sData.studentId;
+                document.getElementById('find-id-mobile').value = '';
+                switchAuthTab('login');
+              }
+            });
+          }
+          if (!found) {
+            checkLocalFindStudentId(mobile);
+          }
+        }).catch(() => {
+          checkLocalFindStudentId(mobile);
+        });
+      } else {
+        checkLocalFindStudentId(mobile);
+      }
+    }
+
+    function checkLocalFindStudentId(mobile) {
+      let localStudents = JSON.parse(localStorage.getItem('registered_students') || '{}');
+      let foundKey = Object.keys(localStudents).find(key => localStudents[key].mobile === mobile);
+      
+      if (foundKey) {
+        let sData = localStudents[foundKey];
+        alert(`🔍 Aapki Student ID mil gayi hai!\n\n📌 Student ID: ${sData.studentId}\n👤 Name: ${sData.name}`);
+        document.getElementById('login-stuid').value = sData.studentId;
+        document.getElementById('find-id-mobile').value = '';
+        switchAuthTab('login');
+      } else {
+        alert("❌ Is mobile number se koi bhi Student ID registered nahi mili!");
+      }
+    }
+
+    function handleForgotPasswordReset() {
+      const stuId = document.getElementById('forgot-stuid').value.trim();
+      const mobile = document.getElementById('forgot-mobile').value.trim();
+      const newPass = document.getElementById('forgot-newpass').value.trim();
+
+      if (!stuId || !mobile || !newPass) {
+        alert("⚠️ Kripya Student ID, Mobile Number aur Naya Password sabhi fields mein bharein!");
+        return;
+      }
+
+      const strongPassRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{6,}$/;
+      if (!strongPassRegex.test(newPass)) {
+        alert("🔐 High Security Alert:\nPassword kam se kam 6 characters ka hona chahiye (1 Letter, 1 Number & 1 Special Symbol).");
+        return;
+      }
+
+      if (database) {
+        database.ref('students/' + stuId).once('value').then((snapshot) => {
+          if (snapshot.exists()) {
+            let studentData = snapshot.val();
+            if (studentData.mobile === mobile) {
+              studentData.password = newPass;
+              database.ref('students/' + stuId).set(studentData).then(() => {
+                updateLocalStudentPassword(stuId, newPass);
+                alert("✅ Password Successfully Reset Ho Gaya!\nAb aap naye password se login kar sakte hain.");
+                document.getElementById('forgot-stuid').value = '';
+                document.getElementById('forgot-mobile').value = '';
+                document.getElementById('forgot-newpass').value = '';
+                switchAuthTab('login');
+              });
+            } else {
+              alert("❌ Yeh Mobile Number is Student ID se match nahi karta!");
+            }
+          } else {
+            checkLocalForgotPassword(stuId, mobile, newPass);
+          }
+        }).catch(() => {
+          checkLocalForgotPassword(stuId, mobile, newPass);
+        });
+      } else {
+        checkLocalForgotPassword(stuId, mobile, newPass);
+      }
+    }
+
+    function checkLocalForgotPassword(stuId, mobile, newPass) {
+      let localStudents = JSON.parse(localStorage.getItem('registered_students') || '{}');
+      if (localStudents[stuId]) {
+        if (localStudents[stuId].mobile === mobile) {
+          localStudents[stuId].password = newPass;
+          localStorage.setItem('registered_students', JSON.stringify(localStudents));
+          alert("✅ Password Successfully Reset Ho Gaya!\nAb aap naye password se login kar sakte hain.");
+          document.getElementById('forgot-stuid').value = '';
+          document.getElementById('forgot-mobile').value = '';
+          document.getElementById('forgot-newpass').value = '';
+          switchAuthTab('login');
+          return;
+        } else {
+          alert("❌ Yeh Mobile Number is Student ID se match nahi karta!");
+          return;
+        }
+      }
+      alert("❌ Yeh Student ID system mein nahi mili!");
+    }
+
+    function updateLocalStudentPassword(stuId, newPass) {
+      let localStudents = JSON.parse(localStorage.getItem('registered_students') || '{}');
+      if (localStudents[stuId]) {
+        localStudents[stuId].password = newPass;
+        localStorage.setItem('registered_students', JSON.stringify(localStudents));
+      }
+    }
+
+    function handleStudentRegister() {
+      const name = document.getElementById('reg-name').value.trim();
+      const studentBoard = document.getElementById('reg-board').value;
+      const studentClass = document.getElementById('reg-class').value;
+      const mobile = document.getElementById('reg-mobile').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const userPassword = document.getElementById('reg-pass').value.trim();
+      const rePassword = document.getElementById('reg-repass').value.trim();
+
+      if (!name || !mobile || !userPassword || !rePassword) {
+        alert("⚠️ Kripya saari zaroori details fill karein!");
+        return;
+      }
+
+      if (mobile.length !== 10) {
+        alert("⚠️ Kripya 10 digits ka sahi mobile number darj karein!");
+        return;
+      }
+
+      if (userPassword !== rePassword) {
+        alert("❌ Both Passwords do not match!");
+        return;
+      }
+
+      const strongPassRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{6,}$/;
+      if (!strongPassRegex.test(userPassword)) {
+        alert("🔐 High Security Alert:\nPassword kam se kam 6 characters ka hona chahiye (1 Letter, 1 Number & 1 Special Symbol).");
+        return;
+      }
+
+      const enteredOtp = prompt(`📲 OTP Sent Successfully!\n\nAapke mobile number (${mobile}) par ek OTP bheja gaya hai.\n(Testing ke liye OTP: 123456 dalein)`);
+
+      if (enteredOtp === "123456") {
+        const generatedID = "STU" + Math.floor(1000 + Math.random() * 9000);
+
+        const studentObj = {
+          studentId: generatedID,
+          password: userPassword,
+          name: name,
+          studentBoard: studentBoard,
+          studentClass: studentClass,
+          mobile: mobile,
+          email: email || "N/A",
+          createdAt: new Date().toISOString()
+        };
+
+        let localStudents = JSON.parse(localStorage.getItem('registered_students') || '{}');
+        localStudents[generatedID] = studentObj;
+        localStorage.setItem('registered_students', JSON.stringify(localStudents));
+
+        if (database) {
+          database.ref('students/' + generatedID).set(studentObj)
+            .then(() => { completeRegistration(generatedID, userPassword); })
+            .catch(() => { completeRegistration(generatedID, userPassword); });
+        } else {
+          completeRegistration(generatedID, userPassword);
+        }
+      } else if (enteredOtp !== null) {
+        alert("❌ Galat OTP! Registration radd kar di gayi hai.");
+      }
+    }
+
+    function completeRegistration(id, pass) {
+      alert(`🎉 Mobile Verified & Registration Successful!\n\n📌 Student ID: ${id}\n🔑 Password: ${pass}`);
+      
+      document.getElementById('reg-name').value = '';
+      document.getElementById('reg-mobile').value = '';
+      document.getElementById('reg-email').value = '';
+      document.getElementById('reg-pass').value = '';
+      document.getElementById('reg-repass').value = '';
+
+      document.getElementById('login-stuid').value = id;
+      document.getElementById('login-pass').value = pass;
+      switchAuthTab('login');
+    }
+
+    function handleStudentLogin() {
+      const stuId = document.getElementById('login-stuid').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+
+      if (!stuId || !pass) {
+        alert("⚠️ Student ID aur Password bharein!");
+        return;
+      }
+
+      if (database) {
+        database.ref('students/' + stuId).once('value').then((snapshot) => {
+          if (snapshot.exists()) {
+            const studentData = snapshot.val();
+            if (studentData.password === pass) {
+              playerName = studentData.name;
+              loggedInStudentBoard = studentData.studentBoard || "bseb";
+              loggedInStudentClass = studentData.studentClass || "10";
+              
+              setStudentSessionData();
+              alert(`✅ Welcome ${playerName}!\nBoard: ${boardNames[loggedInStudentBoard]}\nClass: ${loggedInStudentClass}th`);
+              showStudentDashboard();
+            } else {
+              alert("❌ Galat Password!");
+            }
+          } else {
+            checkLocalLogin(stuId, pass);
+          }
+        }).catch(() => {
+          checkLocalLogin(stuId, pass);
+        });
+      } else {
+        checkLocalLogin(stuId, pass);
+      }
+    }
+
+    function checkLocalLogin(stuId, pass) {
+      let localStudents = JSON.parse(localStorage.getItem('registered_students') || '{}');
+      if (localStudents[stuId]) {
+        if (localStudents[stuId].password === pass) {
+          playerName = localStudents[stuId].name;
+          loggedInStudentBoard = localStudents[stuId].studentBoard || "bseb";
+          loggedInStudentClass = localStudents[stuId].studentClass || "10";
+          
+          setStudentSessionData();
+          alert(`✅ Welcome ${playerName}!\nBoard: ${boardNames[loggedInStudentBoard]}\nClass: ${loggedInStudentClass}th`);
+          showStudentDashboard();
+          return;
+        } else {
+          alert("❌ Galat Password!");
+          return;
+        }
+      }
+      alert("❌ Yeh Student ID exist nahi karti!");
+    }
+
+    function setStudentSessionData() {
+      document.getElementById('display-student-name').innerText = playerName;
+      document.getElementById('display-student-board').innerText = boardNames[loggedInStudentBoard];
+      document.getElementById('display-student-class').innerText = loggedInStudentClass;
+      
+      document.getElementById('board-select').value = loggedInStudentBoard;
+      document.getElementById('class-select').value = loggedInStudentClass;
+    }
+
+    function handleLogout() {
+      alert("Aap logout ho gaye hain.");
+      showAuthScreen();
+    }
+
+    function showAuthScreen() {
+      document.getElementById('quiz-title').innerText = "🧪 Exam App";
+      document.getElementById('auth-screen').style.display = 'block';
+      document.getElementById('teacher-form-box').style.display = 'none';
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('admin-screen').style.display = 'none';
+      document.getElementById('quiz-screen').style.display = 'none';
+      document.getElementById('result-screen').style.display = 'none';
+      switchAuthTab('login');
+    }
+
+    function showTeacherLoginScreen() {
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('teacher-form-box').style.display = 'block';
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('admin-screen').style.display = 'none';
+    }
+
+    function showStudentDashboard() {
+      loadHighScore();
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('teacher-form-box').style.display = 'none';
+      document.getElementById('setup-screen').style.display = 'block';
+    }
+
+    const defaultCategoriesData = {
+      "bseb": {
+        "10": {
+          science: [
+            { qHindi: "सौरमंडल का सबसे बड़ा ग्रह कौन सा है?", qEng: "Which is the largest planet in our Solar System?", options: ["बृहस्पति / Jupiter", "मंगल / Mars", "पृथ्वी / Earth", "शुक्र / Venus"], ans: "बृहस्पति / Jupiter" },
+            { qHindi: "मानव शरीर की सबसे बड़ी ग्रंथि कौन सी है?", qEng: "Which is the largest gland in the human body?", options: ["यकृत / Liver", "अग्न्याशय / Pancreas", "थायरॉयड / Thyroid", "पीयूष ग्रंथि / Pituitary"], ans: "यकृत / Liver" }
+          ],
+          social: [
+            { qHindi: "बिहार दिवस कब मनाया जाता है?", qEng: "When is Bihar Day celebrated?", options: ["22 March", "15 August", "26 January", "2 October"], ans: "22 March" }
+          ]
+        },
+        "12": {
+          science: [
+            { qHindi: "विद्युत आवेश का मात्रक क्या है?", qEng: "What is the unit of electric charge?", options: ["कूलॉम / Coulomb", "एम्पियर / Ampere", "वोल्ट / Volt", "वाट / Watt"], ans: "कूलॉम / Coulomb" }
+          ]
+        }
+      }
+    };
+
+    function showAdminPanel() {
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('teacher-form-box').style.display = 'none';
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('admin-screen').style.display = 'block';
+    }
+
+    function showRegisteredStudents() {
+      const listContainer = document.getElementById('student-list-container');
+      const listData = document.getElementById('students-list-data');
+      listContainer.style.display = 'block';
+
+      if (database) {
+        database.ref('students').once('value').then((snapshot) => {
+          let students = {};
+          if (snapshot.exists()) {
+            students = snapshot.val();
+          } else {
+            students = JSON.parse(localStorage.getItem('registered_students') || '{}');
+          }
+          renderStudentsTable(students, listData);
+        }).catch(() => {
+          let students = JSON.parse(localStorage.getItem('registered_students') || '{}');
+          renderStudentsTable(students, listData);
+        });
+      } else {
+        let students = JSON.parse(localStorage.getItem('registered_students') || '{}');
+        renderStudentsTable(students, listData);
+      }
+    }
+
+    function renderStudentsTable(students, listData) {
+      let html = '';
+      const keys = Object.keys(students);
+      if (keys.length === 0) {
+        html = "Koi student registered nahi hai.";
+      } else {
+        html = `<table style="width:100%; border-collapse:collapse; color:#1e293b; word-break: break-all;">
+                  <tr style="border-bottom:1px solid #0284c7; text-align:left;">
+                    <th style="padding:8px;">ID</th>
+                    <th style="padding:8px;">Name</th>
+                    <th style="padding:8px;">Class</th>
+                    <th style="padding:8px;">Mobile</th>
+                    <th style="padding:8px;">Action</th>
+                  </tr>`;
+        keys.forEach(key => {
+          const s = students[key];
+          const studentClassVal = s.studentClass ? s.studentClass + "th" : "10th";
+          const mobileVal = s.mobile || "N/A";
+          const studentId = s.studentId || key;
+
+          html += `<tr style="border-bottom:1px solid rgba(0,0,0,0.06);">
+                     <td style="padding:8px;">${studentId}</td>
+                     <td style="padding:8px;">${s.name}</td>
+                     <td style="padding:8px;">${studentClassVal}</td>
+                     <td style="padding:8px;">${mobileVal}</td>
+                     <td style="padding:8px;">
+                       <button type="button" style="background:#f43f5e; color:#fff; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:11px; font-weight: 700;" onclick="deleteStudent('${studentId}')">🗑️ Delete</button>
+                     </td>
+                   </tr>`;
+        });
+        html += `</table>`;
+      }
+      listData.innerHTML = html;
+    }
+
+    function deleteStudent(studentId) {
+      if (confirm(`⚠️ Kya aap sach mein Student ID: ${studentId} ko delete karna chahte hain?`)) {
+        let localStudents = JSON.parse(localStorage.getItem('registered_students') || '{}');
+        if (localStudents[studentId]) {
+          delete localStudents[studentId];
+          localStorage.setItem('registered_students', JSON.stringify(localStudents));
+        }
+
+        if (database) {
+          database.ref('students/' + studentId).remove()
+            .then(() => {
+              alert(`✅ Student ${studentId} ko successfully delete kar diya gaya hai!`);
+              showRegisteredStudents();
+            })
+            .catch((err) => {
+              alert("❌ Firebase se delete karne me error aayi!");
+              console.error(err);
+            });
+        } else {
+          alert(`✅ Student ${studentId} ko local storage se delete kar diya gaya hai!`);
+          showRegisteredStudents();
+        }
+      }
+    }
+
+    function hideStudentList() {
+      document.getElementById('student-list-container').style.display = 'none';
+    }
+
+    function getQuestionsData() {
+      const saved = localStorage.getItem('custom_quiz_questions_v2_board');
+      if (saved) return JSON.parse(saved);
+      return defaultCategoriesData;
+    }
+
+    let currentScore = 0;
+    let currentIndex = 0;
+    let selectedSetLimit = 5;
+    let activeQuestions = [];
+    let userAnswers = [];
+    let timerInterval = null;
+    let timeLeft = 10;
+    let selectedSubject = "science";
+    let selectedClass = "10";
+    let selectedBoard = "bseb";
+
+    function loadHighScore() {
+      const savedScore = localStorage.getItem('quiz_high_score') || 0;
+      document.getElementById('high-score-display').innerText = savedScore;
+    }
+
+    function saveCustomQuestion() {
+      const brd = document.getElementById('admin-board').value;
+      const cls = document.getElementById('admin-class').value;
+      const subj = document.getElementById('admin-subject').value;
+      const qHindi = document.getElementById('admin-q-hindi').value.trim();
+      const qEng = document.getElementById('admin-q-eng').value.trim();
+      const opt1 = document.getElementById('admin-opt1').value.trim();
+      const opt2 = document.getElementById('admin-opt2').value.trim();
+      const opt3 = document.getElementById('admin-opt3').value.trim();
+      const opt4 = document.getElementById('admin-opt4').value.trim();
+      const ans = document.getElementById('admin-ans').value.trim();
+
+      if (!qHindi || !opt1 || !opt2 || !ans) {
+        alert("Kripya Question Hindi, kam se kam 2 Options aur Sahi Answer bharein!");
+        return;
+      }
+
+      let allData = getQuestionsData();
+      if (!allData[brd]) allData[brd] = {};
+      if (!allData[brd][cls]) allData[brd][cls] = {};
+      if (!allData[brd][cls][subj]) allData[brd][cls][subj] = [];
+
+      allData[brd][cls][subj].push({
+        qHindi: qHindi,
+        qEng: qEng || qHindi,
+        options: [opt1, opt2, opt3 || "Option C", opt4 || "Option D"],
+        ans: ans
+      });
+
+      localStorage.setItem('custom_quiz_questions_v2_board', JSON.stringify(allData));
+      alert(`✅ Question (${boardNames[brd]} -> Class ${cls} -> ${subj}) me add ho gaya!`);
+
+      document.getElementById('admin-q-hindi').value = '';
+      document.getElementById('admin-q-eng').value = '';
+      document.getElementById('admin-opt1').value = '';
+      document.getElementById('admin-opt2').value = '';
+      document.getElementById('admin-opt3').value = '';
+      document.getElementById('admin-opt4').value = '';
+      document.getElementById('admin-ans').value = '';
+    }
+
+    function startQuiz() {
+      selectedBoard = loggedInStudentBoard;
+      selectedClass = loggedInStudentClass;
+      selectedSubject = document.getElementById('subject-select').value;
+      selectedSetLimit = parseInt(document.getElementById('question-limit').value);
+      
+      const allData = getQuestionsData();
+      let rawData = [];
+      
+      if (allData[selectedBoard] && allData[selectedBoard][selectedClass] && allData[selectedBoard][selectedClass][selectedSubject]) {
+        rawData = allData[selectedBoard][selectedClass][selectedSubject];
+      }
+
+      if (!rawData || rawData.length === 0) {
+        alert(`${boardNames[selectedBoard]} ke Class ${selectedClass} (${selectedSubject}) mein abhi koi question add nahi kiya gaya hai.`);
+        return;
+      }
+
+      activeQuestions = [...rawData].sort(() => Math.random() - 0.5).slice(0, selectedSetLimit);
+      document.getElementById('quiz-title').innerText = `${boardNames[selectedBoard]} - Class ${selectedClass} (${selectedSubject === 'science' ? "🧪 Science" : "🌍 SST"})`;
+
+      currentScore = 0;
+      currentIndex = 0;
+      userAnswers = [];
+
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('admin-screen').style.display = 'none';
+      document.getElementById('result-screen').style.display = 'none';
+      document.getElementById('paper-screen').style.display = 'none';
+      document.getElementById('quiz-screen').style.display = 'block';
+      document.getElementById('top-info').style.display = 'flex';
+
+      document.getElementById('score').innerText = "0";
+      document.getElementById('total-limit').innerText = activeQuestions.length;
+
+      loadQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = 10;
+      document.getElementById('timer').innerText = timeLeft;
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').innerText = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          autoTimeOut();
+        }
+      }, 1000);
+    }
+
+    function autoTimeOut() {
+      const currentQ = activeQuestions[currentIndex];
+      userAnswers.push({ selected: "Not Answered / Time Out", correct: currentQ.ans });
+
+      document.querySelectorAll('.opt-btn').forEach(b => {
+        if (b.innerHTML === currentQ.ans) b.classList.add('correct');
+        b.style.pointerEvents = 'none';
+      });
+      document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function loadQuestion() {
+      const qBox = document.getElementById('question-text');
+      const optsBox = document.getElementById('options-box');
+      const nextBtn = document.getElementById('next-btn');
+
+      nextBtn.style.display = 'none';
+      optsBox.innerHTML = "";
+
+      const currentQ = activeQuestions[currentIndex];
+
+      qBox.innerHTML = `
+        <div><strong>Q${currentIndex + 1}. ${currentQ.qHindi}</strong></div>
+        <div style="color: var(--text-muted); font-size: 13px; margin-top: 8px; font-weight: normal;"><i>${currentQ.qEng}</i></div>
+      `;
+
+      [...currentQ.options].sort(() => Math.random() - 0.5).forEach(optText => {
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.classList.add('opt-btn');
+        btn.innerHTML = optText;
+
+        btn.onclick = () => {
+          clearInterval(timerInterval);
+          userAnswers.push({ selected: optText, correct: currentQ.ans });
+
+          if (optText === currentQ.ans) {
+            btn.classList.add('correct');
+            currentScore++;
+          } else {
+            btn.classList.add('wrong');
+            document.querySelectorAll('.opt-btn').forEach(b => {
+              if (b.innerHTML === currentQ.ans) b.classList.add('correct');
+            });
+          }
+
+          document.getElementById('score').innerText = currentScore;
+          document.querySelectorAll('.opt-btn').forEach(b => b.style.pointerEvents = 'none');
+          nextBtn.style.display = 'block';
+        };
+
+        optsBox.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < activeQuestions.length) {
+        loadQuestion();
+      } else {
+        showFinalResult();
+      }
+    }
+
+    function showFinalResult() {
+      clearInterval(timerInterval);
+      document.getElementById('quiz-screen').style.display = 'none';
+      document.getElementById('top-info').style.display = 'none';
+      document.getElementById('result-screen').style.display = 'block';
+
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 120,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      }
+
+      const percentage = Math.round((currentScore / activeQuestions.length) * 100);
+      document.getElementById('final-score-text').innerHTML = `
+        Aapne <strong>${activeQuestions.length}</strong> mein se <strong style="color: #0284c7;">${currentScore}</strong> answers sahi diye.<br>
+        Score: <strong style="color: #059669;">${percentage}%</strong>
+      `;
+
+      const oldBest = localStorage.getItem('quiz_high_score') || 0;
+      if (currentScore > oldBest) {
+        localStorage.setItem('quiz_high_score', currentScore);
+      }
+
+      let leaderboard = JSON.parse(localStorage.getItem('quiz_local_leaderboard') || '[]');
+      leaderboard.push({
+        name: `${playerName} (${loggedInStudentClass}th, ${selectedBoard.toUpperCase()})`,
+        score: currentScore,
+        total: activeQuestions.length
+      });
+      leaderboard.sort((a, b) => b.score - a.score);
+      localStorage.setItem('quiz_local_leaderboard', JSON.stringify(leaderboard));
+
+      if (database) {
+        database.ref('leaderboard').push({
+          name: `${playerName} (${loggedInStudentClass}th, ${selectedBoard.toUpperCase()})`,
+          score: currentScore,
+          total: activeQuestions.length
+        });
+        fetchLiveLeaderboard();
+      } else {
+        displayLocalLeaderboard();
+      }
+    }
+
+    function displayLocalLeaderboard() {
+      const box = document.getElementById('leaderboard-data');
+      let leaderboard = JSON.parse(localStorage.getItem('quiz_local_leaderboard') || '[]');
+      
+      if (leaderboard.length === 0) {
+        box.innerHTML = 'Abhi koi ranks nahi hain.';
+        return;
+      }
+
+      box.innerHTML = '';
+      leaderboard.slice(0, 5).forEach((u, index) => {
+        box.innerHTML += `
+          <div class="user-row">
+            <span>#${index + 1} <strong style="color:#1e293b;">${u.name}</strong></span>
+            <span style="color:#059669; font-weight:bold;">${u.score}/${u.total} Pts</span>
+          </div>
+        `;
+      });
+    }
+
+    function fetchLiveLeaderboard() {
+      if(!database) {
+        displayLocalLeaderboard();
+        return;
+      }
+      database.ref('leaderboard').orderByChild('score').limitToLast(5).on('value', (snapshot) => {
+        const box = document.getElementById('leaderboard-data');
+        box.innerHTML = '';
+        let users = [];
+
+        snapshot.forEach(snap => users.push(snap.val()));
+        users.reverse();
+
+        if (users.length === 0) {
+          displayLocalLeaderboard();
+          return;
+        }
+
+        users.forEach((u, index) => {
+          box.innerHTML += `
+            <div class="user-row">
+              <span>#${index + 1} <strong style="color:#1e293b;">${u.name}</strong></span>
+              <span style="color:#059669; font-weight:bold;">${u.score}/${u.total} Pts</span>
+            </div>
+          `;
+        });
+      }, () => {
+        displayLocalLeaderboard();
+      });
+    }
+
+    function generateReportSheet() {
+      let reportHtml = `
+        <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:12px; margin-bottom:18px;">
+          <h2 style="margin:0; text-transform:uppercase; font-size:16px;">${boardNames[selectedBoard]} - CLASS ${selectedClass} REPORT</h2>
+          <p style="margin:4px 0; font-size:13px;">Student Name: <strong>${playerName}</strong></p>
+          <p style="margin:4px 0 0 0; font-weight:bold; font-size:13px;">Subject: ${selectedSubject.toUpperCase()} | Score: ${currentScore}/${activeQuestions.length}</p>
+        </div>
+      `;
+
+      activeQuestions.forEach((q, idx) => {
+        const uAns = userAnswers[idx] ? userAnswers[idx].selected : "Not Answered";
+        const cAns = q.ans;
+
+        reportHtml += `
+          <div class="paper-item">
+            <div><strong>Q${idx + 1}. ${q.qHindi}</strong></div>
+            <div style="color:#555; font-size:12px; margin-bottom:6px;">${q.qEng}</div>
+            <div class="paper-opts">
+        `;
+
+        q.options.forEach(opt => {
+          let mark = "";
+          if (opt === cAns) {
+            mark = ' <span class="opt-correct-mark">✅ (Sahi Answer)</span>';
+          } else if (opt === uAns && uAns !== cAns) {
+            mark = ' <span class="opt-wrong-mark">❌ (Galat Answer)</span>';
+          }
+          reportHtml += `<div>${opt}${mark}</div>`;
+        });
+
+        reportHtml += `</div></div>`;
+      });
+
+      document.getElementById('paper-view').innerHTML = reportHtml;
+      document.getElementById('result-screen').style.display = 'none';
+      document.getElementById('paper-screen').style.display = 'block';
+    }
+
+    function backToResult() {
+      document.getElementById('paper-screen').style.display = 'none';
+      document.getElementById('result-screen').style.display = 'block';
+    }
+
+    function resetQuiz() {
+      showStudentDashboard();
+    }
+  </script>
+</body>
+</html>
